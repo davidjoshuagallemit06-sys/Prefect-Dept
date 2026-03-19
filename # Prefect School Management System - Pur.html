@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Functional school prefect system · SJS</title>
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background: #f1f5f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 1.5rem;
+        }
+
+        .system-card {
+            max-width: 1300px;
+            width: 100%;
+            background: white;
+            border-radius: 2rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #0b2b4f 0%, #153e6f 100%);
+            color: white;
+            padding: 1.8rem 2.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 4px solid #f5b042;
+        }
+
+        .header h1 {
+            font-weight: 600;
+            font-size: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .header h1 i {
+            color: #f5b042;
+            font-size: 2.2rem;
+        }
+
+        .badge {
+            background: rgba(255,255,255,0.15);
+            padding: 0.6rem 1.4rem;
+            border-radius: 40px;
+            font-weight: 500;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            padding: 2rem 2.5rem;
+            background: #fafdff;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .stat-item {
+            background: white;
+            border-radius: 1.2rem;
+            padding: 1.4rem 1.2rem;
+            border: 1px solid #e9edf2;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .stat-icon {
+            background: #eef6ff;
+            width: 3.5rem;
+            height: 3.5rem;
+            border-radius: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.7rem;
+            color: #153e6f;
+        }
+
+        .stat-content h3 {
+            font-size: 1rem;
+            font-weight: 500;
+            color: #475569;
+            margin-bottom: 4px;
+        }
+
+        .stat-content .number {
+            font-size: 2.1rem;
+            font-weight: 700;
+            color: #0b2b4f;
+            line-height: 1.2;
+        }
+
+        .action-bar {
+            padding: 1rem 2.5rem;
+            background: white;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .search-wrapper {
+            display: flex;
+            align-items: center;
+            background: #f1f4f8;
+            border-radius: 3rem;
+            padding: 0.4rem 0.4rem 0.4rem 1.2rem;
+            min-width: 280px;
+            border: 1px solid #dde3ea;
+        }
+
+        .search-wrapper i {
+            color: #7b8a9b;
+        }
+
+        .search-wrapper input {
+            border: none;
+            background: transparent;
+            padding: 0.7rem 0.5rem;
+            font-size: 0.95rem;
+            width: 100%;
+            outline: none;
+        }
+
+        .search-wrapper button {
+            background: #153e6f;
+            border: none;
+            color: white;
+            padding: 0.6rem 1.5rem;
+            border-radius: 3rem;
+            font-weight: 500;
+            cursor: pointer;
+            border: 1px solid #153e6f;
+            transition: 0.15s;
+        }
+
+        .search-wrapper button:hover {
+            background: #1e4f8a;
+        }
+
+        .btn-primary {
+            background: #f5b042;
+            border: none;
+            color: #0b2b4f;
+            font-weight: 600;
+            padding: 0.75rem 1.8rem;
+            border-radius: 3rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.95rem;
+            cursor: pointer;
+            border: 1px solid #e09d30;
+            box-shadow: 0 5px 10px rgba(245, 176, 66, 0.3);
+            transition: 0.15s;
+        }
+
+        .btn-primary:hover {
+            background: #f8bc5e;
+            transform: scale(1.02);
+        }
+
+        /* modal overlay (hidden by default) */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.4);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-card {
+            background: white;
+            border-radius: 2rem;
+            max-width: 450px;
+            width: 90%;
+            padding: 2rem;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.5);
+        }
+
+        .modal-card h2 {
+            margin-bottom: 1.5rem;
+            color: #0b2b4f;
+        }
+
+        .modal-card input, .modal-card select {
+            width: 100%;
+            padding: 0.9rem 1rem;
+            margin-bottom: 1.2rem;
+            border: 1px solid #cfddee;
+            border-radius: 2rem;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        .modal-card input:focus, .modal-card select:focus {
+            border-color: #f5b042;
+            ring: 2px solid #f5b042;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            margin-top: 1rem;
+        }
+
+        .modal-actions button {
+            padding: 0.7rem 1.8rem;
+            border-radius: 3rem;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .modal-actions .cancel {
+            background: #eef2f6;
+            color: #1e3a5f;
+        }
+
+        .modal-actions .save {
+            background: #f5b042;
+            color: #0b2b4f;
+        }
+
+        .filter-tabs {
+            padding: 0.5rem 2.5rem 0 2.5rem;
+            background: white;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.25rem;
+            border-bottom: 1px solid #e9edf2;
+        }
+
+        .filter-tabs .tab {
+            padding: 0.8rem 1.6rem;
+            font-weight: 500;
+            color: #546e7a;
+            border-radius: 2rem 2rem 0 0;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+        }
+
+        .filter-tabs .tab.active {
+            color: #153e6f;
+            border-bottom: 3px solid #f5b042;
+            background: #f8fbfe;
+            font-weight: 600;
+        }
+
+        .prefect-list {
+            padding: 1.5rem 2.5rem 2.5rem 2.5rem;
+            background: white;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            border-radius: 1.5rem;
+            overflow: hidden;
+        }
+
+        th {
+            text-align: left;
+            padding: 1.2rem 1.2rem;
+            background: #f7fafd;
+            color: #1e3a5f;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            border-bottom: 2px solid #dde3ea;
+        }
+
+        td {
+            padding: 1.2rem 1.2rem;
+            background: white;
+            border-bottom: 1px solid #eef2f6;
+            color: #1f2a41;
+            vertical-align: middle;
+        }
+
+        .prefect-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(145deg, #1e3a5f, #143157);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .prefect-name {
+            font-weight: 600;
+            font-size: 1.05rem;
+        }
+
+        .prefect-grade {
+            font-size: 0.85rem;
+            color: #62748c;
+        }
+
+        .role-badge {
+            background: #e8edf9;
+            color: #153e6f;
+            font-weight: 600;
+            font-size: 0.8rem;
+            padding: 0.3rem 1rem;
+            border-radius: 30px;
+            display: inline-block;
+            border: 1px solid #bac8dc;
+        }
+
+        .role-badge.head {
+            background: #f5b042;
+            color: #0b2b4f;
+            border: 1px solid #d49a30;
+        }
+
+        .status {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #2b8f5c;
+            box-shadow: 0 0 0 2px #d9f0e3;
+        }
+
+        .status-dot.inactive {
+            background: #b45353;
+            box-shadow: 0 0 0 2px #ffe2e2;
+        }
+
+        .action-icons {
+            display: flex;
+            gap: 1rem;
+            color: #8b9eb0;
+        }
+
+        .action-icons i {
+            cursor: pointer;
+            transition: 0.1s;
+        }
+
+        .action-icons i:hover {
+            color: #153e6f;
+        }
+
+        .system-footer {
+            background: #f0f4fa;
+            padding: 1rem 2.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #365073;
+            border-top: 1px solid #d9e2ec;
+            font-size: 0.9rem;
+        }
+
+        .pagination {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .page {
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            background: white;
+            border: 1px solid #d7e0e9;
+            cursor: default;
+            color: #24416b;
+            font-weight: 500;
+        }
+
+        .page.active-page {
+            background: #153e6f;
+            border-color: #153e6f;
+            color: white;
+        }
+
+        .empty-row-msg {
+            text-align: center;
+            padding: 3rem;
+            color: #7a8b9f;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+<div class="system-card" id="app">
+
+    <!-- header -->
+    <div class="header">
+        <h1><i class="fas fa-shield-alt"></i> PREFECT COUNCIL · SJS</h1>
+        <div class="badge"><i class="fas fa-calendar-alt"></i> academic year 2024–2025</div>
+    </div>
+
+    <!-- stats (dynamic) -->
+    <div class="stats-grid">
+        <div class="stat-item">
+            <div class="stat-icon"><i class="fas fa-user-graduate"></i></div>
+            <div class="stat-content">
+                <h3>total prefects</h3>
+                <div class="number" id="totalPrefects">0</div>
+            </div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-icon"><i class="fas fa-star"></i></div>
+            <div class="stat-content">
+                <h3>head prefects</h3>
+                <div class="number" id="totalHeads">0</div>
+            </div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-icon"><i class="fas fa-flag-checkered"></i></div>
+            <div class="stat-content">
+                <h3>active duty</h3>
+                <div class="number" id="totalActive">0</div>
+            </div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-icon"><i class="fas fa-clock"></i></div>
+            <div class="stat-content">
+                <h3>on duty now</h3>
+                <div class="number" id="onDutyNow">0</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- search + add button -->
+    <div class="action-bar">
+        <div class="search-wrapper">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchInput" placeholder="Search by name, role, house..." value="">
+            <button id="searchBtn"><i class="fas fa-sliders-h"></i> filter</button>
+        </div>
+        <div class="btn-primary" id="openModalBtn">
+            <i class="fas fa-plus-circle"></i> appoint new prefect
+        </div>
+    </div>
+
+    <!-- filter tabs (functional) -->
+    <div class="filter-tabs">
+        <span class="tab active" data-filter="all">all prefects</span>
+        <span class="tab" data-filter="head">head prefects</span>
+        <span class="tab" data-filter="academics">academics</span>
+        <span class="tab" data-filter="sports">sports</span>
+        <span class="tab" data-filter="library">library</span>
+    </div>
+
+    <!-- prefect table -->
+    <div class="prefect-list">
+        <table id="prefectTable">
+            <thead>
+                <tr>
+                    <th>prefect</th>
+                    <th>role / house</th>
+                    <th>form</th>
+                    <th>status</th>
+                    <th>actions</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+                <!-- dynamic rows from javascript -->
+            </tbody>
+        </table>
+        <div style="margin-top: 1rem; font-size:0.85rem; color:#74869c;">
+            <i class="fas fa-info-circle" style="color:#f5b042;"></i> 
+            Click <strong>appoint new prefect</strong> to add. Use search/filter tabs.
+        </div>
+    </div>
+
+    <!-- footer (static pagination for looks) -->
+    <div class="system-footer">
+        <div><i class="fas fa-database"></i> St. Joseph's School · functional prefect board</div>
+        <div class="pagination">
+            <div class="page"><i class="fas fa-chevron-left"></i></div>
+            <div class="page active-page">1</div>
+            <div class="page">2</div>
+            <div class="page">3</div>
+            <div class="page"><i class="fas fa-chevron-right"></i></div>
+        </div>
+    </div>
+
+    <!-- modal for adding prefect -->
+    <div class="modal" id="prefectModal">
+        <div class="modal-card">
+            <h2><i class="fas fa-user-plus" style="margin-right:10px;"></i>Appoint prefect</h2>
+            <input type="text" id="modalName" placeholder="Full name" value="">
+            <input type="email" id="modalEmail" placeholder="Email address" value="">
+            <select id="modalRole">
+                <option value="head">Head prefect</option>
+                <option value="academics">Academics prefect</option>
+                <option value="sports">Sports prefect</option>
+                <option value="library">Library prefect</option>
+                <option value="general">General prefect</option>
+            </select>
+            <input type="text" id="modalForm" placeholder="Form (e.g. 12L)" value="">
+            <input type="text" id="modalHouse" placeholder="House (e.g. Quinn, Ross, Shaw)" value="">
+            <div class="modal-actions">
+                <button class="cancel" id="closeModalBtn">Cancel</button>
+                <button class="save" id="savePrefectBtn">Save</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ----- DATA MODEL (array of prefects) -----
+        // Updated with the five names you provided
+        let prefects = [
+            { id: '1', name: 'David Joshua Gallemit', email: 'dj.gallemit@stjs.edu', role: 'head', form: '12L', house: 'Quinn', active: true },
+            { id: '2', name: 'Kristian Tinaja', email: 'k.tinaja@stjs.edu', role: 'academics', form: '12B', house: 'Ross', active: true },
+            { id: '3', name: 'Ezekiel Aguire', email: 'e.aguire@stjs.edu', role: 'head', form: '11G', house: 'Shaw', active: true },
+            { id: '4', name: 'Adrian Matutes', email: 'a.matutes@stjs.edu', role: 'sports', form: '11R', house: 'Ross', active: false },
+            { id: '5', name: 'Diego Mata', email: 'd.mata@stjs.edu', role: 'library', form: '10A', house: 'Quinn', active: true }
+        ];
+
+        // UI state
+        let currentFilter = 'all';      // all, head, academics, sports, library
+        let searchQuery = '';
+
+        // ----- DOM elements -----
+        const tbody = document.getElementById('tableBody');
+        const totalPrefectsSpan = document.getElementById('totalPrefects');
+        const totalHeadsSpan = document.getElementById('totalHeads');
+        const totalActiveSpan = document.getElementById('totalActive');
+        const onDutyNowSpan = document.getElementById('onDutyNow');
+        const searchInput = document.getElementById('searchInput');
+        const searchBtn = document.getElementById('searchBtn');
+        const openModalBtn = document.getElementById('openModalBtn');
+        const modal = document.getElementById('prefectModal');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        const savePrefectBtn = document.getElementById('savePrefectBtn');
+        const modalName = document.getElementById('modalName');
+        const modalEmail = document.getElementById('modalEmail');
+        const modalRole = document.getElementById('modalRole');
+        const modalForm = document.getElementById('modalForm');
+        const modalHouse = document.getElementById('modalHouse');
+        const tabs = document.querySelectorAll('.tab');
+
+        // ----- helper functions -----
+        function getInitials(name) {
+            return name.split(' ').map(n => n[0]).join('').substring(0,2).toUpperCase();
+        }
+
+        // filter & search logic
+        function getFilteredPrefects() {
+            return prefects.filter(p => {
+                // filter by role tab
+                if (currentFilter !== 'all' && p.role !== currentFilter) return false;
+
+                // search query (case-insensitive) in name, role, house, form
+                if (searchQuery.trim() !== '') {
+                    const q = searchQuery.toLowerCase();
+                    const haystack = `${p.name} ${p.role} ${p.house} ${p.form} ${p.email}`.toLowerCase();
+                    return haystack.includes(q);
+                }
+                return true;
+            });
+        }
+
+        function renderTable() {
+            const filtered = getFilteredPrefects();
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="empty-row-msg">No prefects match your criteria</td></tr>`;
+            } else {
+                let html = '';
+                filtered.forEach(p => {
+                    const initials = getInitials(p.name);
+                    const roleDisplay = p.role === 'head' ? '<span class="role-badge head"><i class="fas fa-crown"></i> Head prefect</span>' : `<span class="role-badge">${p.role} prefect</span>`;
+                    const statusClass = p.active ? 'status-dot' : 'status-dot inactive';
+                    const statusText = p.active ? 'active duty' : 'off duty';
+
+                    html += `<tr>
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 1rem;">
+                                <div class="prefect-avatar">${initials}</div>
+                                <div>
+                                    <div class="prefect-name">${p.name}</div>
+                                    <div class="prefect-grade"><i class="far fa-envelope" style="font-size:0.7rem;"></i> ${p.email}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>${roleDisplay}</td>
+                        <td>${p.form} · <span style="color:#475569;">house of ${p.house}</span></td>
+                        <td><div class="status"><span class="${statusClass}"></span> ${statusText}</div></td>
+                        <td><div class="action-icons">
+                            <i class="far fa-eye" title="view" onclick="alert('View ${p.name}')"></i> 
+                            <i class="far fa-edit" title="edit" onclick="editPrefect('${p.id}')"></i> 
+                            <i class="far fa-trash-alt" title="delete" onclick="deletePrefect('${p.id}')"></i>
+                            <i class="far fa-clock" title="toggle duty" onclick="toggleDuty('${p.id}')"></i>
+                        </div></td>
+                    </tr>`;
+                });
+                tbody.innerHTML = html;
+            }
+
+            // update stats
+            totalPrefectsSpan.innerText = prefects.length;
+            const headCount = prefects.filter(p => p.role === 'head').length;
+            totalHeadsSpan.innerText = headCount;
+            const activeCount = prefects.filter(p => p.active === true).length;
+            totalActiveSpan.innerText = activeCount;
+            onDutyNowSpan.innerText = activeCount; // same for demo
+        }
+
+        // global functions for onclick inside template
+        window.deletePrefect = (id) => {
+            if (confirm('Remove this prefect?')) {
+                prefects = prefects.filter(p => p.id !== id);
+                renderTable();
+            }
+        };
+
+        window.toggleDuty = (id) => {
+            const prefect = prefects.find(p => p.id === id);
+            if (prefect) {
+                prefect.active = !prefect.active;
+                renderTable();
+            }
+        };
+
+        window.editPrefect = (id) => {
+            const p = prefects.find(p => p.id === id);
+            if (!p) return;
+            // fill modal for simplicity (reusing same modal with save-as-edit)
+            modalName.value = p.name;
+            modalEmail.value = p.email;
+            modalRole.value = p.role;
+            modalForm.value = p.form;
+            modalHouse.value = p.house;
+            modal.dataset.editId = id;  // flag for editing
+            modal.classList.add('active');
+        };
+
+        // ----- filter tabs click -----
+        tabs.forEach(tab => {
+            tab.addEventListener('click', (e) => {
+                const filter = tab.dataset.filter;
+                currentFilter = filter || 'all';
+                // update active tab class
+                tabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                renderTable();
+            });
+        });
+
+        // ----- search functionality -----
+        function performSearch() {
+            searchQuery = searchInput.value;
+            renderTable();
+        }
+
+        searchBtn.addEventListener('click', performSearch);
+        searchInput.addEventListener('keyup', (e) => {
+            if (e.key === 'Enter') performSearch();
+        });
+
+        // ----- modal open/close (add) -----
+        openModalBtn.addEventListener('click', () => {
+            // clear fields & remove edit flag
+            modalName.value = '';
+            modalEmail.value = '';
+            modalRole.value = 'head';
+            modalForm.value = '';
+            modalHouse.value = '';
+            delete modal.dataset.editId;
+            modal.classList.add('active');
+        });
+
+        closeModalBtn.addEventListener('click', () => {
+            modal.classList.remove('active');
+        });
+
+        window.addEventListener('click', (e) => {
+            if (e.target === modal) modal.classList.remove('active');
+        });
+
+        // ----- save prefect (add or edit) -----
+        savePrefectBtn.addEventListener('click', () => {
+            const name = modalName.value.trim();
+            const email = modalEmail.value.trim();
+            const role = modalRole.value;
+            const form = modalForm.value.trim();
+            const house = modalHouse.value.trim();
+
+            if (!name || !email || !form || !house) {
+                alert('Please fill all fields');
+                return;
+            }
+
+            const editId = modal.dataset.editId; 
+            if (editId) {
+                // edit existing
+                const index = prefects.findIndex(p => p.id === editId);
+                if (index !== -1) {
+                    prefects[index] = { 
+                        ...prefects[index], 
+                        name, email, role, form, house,
+                        // keep existing id, active status
+                    };
+                }
+            } else {
+                // add new prefect (with random id)
+                const newId = Date.now() + '-' + Math.random().toString(36).substr(2, 5);
+                const newPrefect = {
+                    id: newId,
+                    name,
+                    email,
+                    role,
+                    form,
+                    house,
+                    active: true, // default active
+                };
+                prefects.push(newPrefect);
+            }
+
+            modal.classList.remove('active');
+            delete modal.dataset.editId;
+            renderTable();
+        });
+
+        // initial render
+        renderTable();
+    })();
+</script>
+</body>
+</html>
